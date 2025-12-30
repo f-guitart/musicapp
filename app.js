@@ -1547,13 +1547,13 @@ const App = {
         const problematicNotes = Analytics.getMostProblematicNotes(5, profileName);
         const sessionHistory = Analytics.getSessionHistory(10, profileName);
 
-        let html = '<div style="text-align: left; max-width: 800px; margin: 0 auto;">';
+        let html = '<div style="text-align: left; max-width: 100%; margin: 0 auto; width: 100%; box-sizing: border-box;">';
         
         // Profile selector header
-        html += `<div style="background: #667eea; color: white; padding: 15px; border-radius: 10px; margin-bottom: 20px;">`;
-        html += `<div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap;">`;
-        html += `<h3 style="margin: 0; color: white;">Analytics for:</h3>`;
-        html += `<select id="analytics-profile-selector" style="padding: 8px 12px; border-radius: 6px; border: 2px solid rgba(255,255,255,0.3); background: white; color: #667eea; font-size: 1em; font-weight: 600; cursor: pointer; min-width: 150px;">`;
+        html += `<div style="background: #667eea; color: white; padding: 15px; border-radius: 10px; margin-bottom: 20px; width: 100%; box-sizing: border-box;">`;
+        html += `<div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; width: 100%;">`;
+        html += `<h3 style="margin: 0; color: white; font-size: 1em;">Analytics for:</h3>`;
+        html += `<select id="analytics-profile-selector" style="padding: 8px 12px; border-radius: 6px; border: 2px solid rgba(255,255,255,0.3); background: white; color: #667eea; font-size: 1em; font-weight: 600; cursor: pointer; min-width: 150px; max-width: 100%; width: auto; flex: 1; max-width: 300px; box-sizing: border-box;">`;
         allProfiles.forEach(profile => {
             const selected = profile === profileName ? 'selected' : '';
             html += `<option value="${this.escapeHtml(profile)}" ${selected}>${this.escapeHtml(profile)}</option>`;
@@ -1563,9 +1563,9 @@ const App = {
         html += '</div>';
         
         // Overall Statistics
-        html += '<div style="background: #f5f5f5; padding: 20px; border-radius: 10px; margin-bottom: 20px;">';
+        html += '<div style="background: #f5f5f5; padding: 20px; border-radius: 10px; margin-bottom: 20px; width: 100%; box-sizing: border-box; overflow-x: hidden;">';
         html += '<h3 style="margin-top: 0; color: #667eea;">Overall Statistics</h3>';
-        html += '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">';
+        html += '<div class="analytics-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; width: 100%;">';
         html += `<div><strong>Total Sessions:</strong> ${stats.totalSessions}</div>`;
         html += `<div><strong>Total Play Time:</strong> ${this.formatTime(stats.totalPlayTime)}</div>`;
         html += `<div><strong>Total Questions:</strong> ${stats.totalQuestions}</div>`;
@@ -1580,9 +1580,10 @@ const App = {
 
         // Most Problematic Notes
         if (problematicNotes.length > 0) {
-            html += '<div style="background: #fff3cd; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 2px solid #ffc107;">';
+            html += '<div style="background: #fff3cd; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 2px solid #ffc107; width: 100%; box-sizing: border-box; overflow-x: auto;">';
             html += '<h3 style="margin-top: 0; color: #856404;">Most Problematic Notes</h3>';
-            html += '<table style="width: 100%; border-collapse: collapse;">';
+            html += '<div style="overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;">';
+            html += '<table style="width: 100%; border-collapse: collapse; min-width: 500px;">';
             html += '<tr style="background: #ffc107; color: #856404;"><th style="padding: 10px; text-align: left;">Note</th><th style="padding: 10px; text-align: left;">Accuracy</th><th style="padding: 10px; text-align: left;">Attempts</th><th style="padding: 10px; text-align: left;">Correct</th><th style="padding: 10px; text-align: left;">Wrong</th></tr>';
             problematicNotes.forEach(note => {
                 const noteName = NoteRenderer.getNoteName(note.noteId) || note.noteId;
@@ -1594,14 +1595,15 @@ const App = {
                 html += `<td style="padding: 8px; color: #ff6b6b;">${note.wrong}</td>`;
                 html += `</tr>`;
             });
-            html += '</table></div>';
+            html += '</table></div></div>';
         }
 
         // Session History
         if (sessionHistory.length > 0) {
-            html += '<div style="background: #e7f3ff; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 2px solid #667eea;">';
+            html += '<div style="background: #e7f3ff; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 2px solid #667eea; width: 100%; box-sizing: border-box; overflow-x: auto;">';
             html += '<h3 style="margin-top: 0; color: #667eea;">Recent Sessions</h3>';
-            html += '<table style="width: 100%; border-collapse: collapse;">';
+            html += '<div style="overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;">';
+            html += '<table style="width: 100%; border-collapse: collapse; min-width: 500px;">';
             html += '<tr style="background: #667eea; color: white;"><th style="padding: 10px; text-align: left;">Date</th><th style="padding: 10px; text-align: left;">Duration</th><th style="padding: 10px; text-align: left;">Questions</th><th style="padding: 10px; text-align: left;">Accuracy</th><th style="padding: 10px; text-align: left;">Level</th></tr>';
             sessionHistory.forEach(session => {
                 html += `<tr style="border-bottom: 1px solid #ddd;">`;
@@ -1612,9 +1614,9 @@ const App = {
                 html += `<td style="padding: 8px;">${session.level || 'N/A'}</td>`;
                 html += `</tr>`;
             });
-            html += '</table></div>';
+            html += '</table></div></div>';
         } else {
-            html += '<div style="background: #f5f5f5; padding: 20px; border-radius: 10px; text-align: center; color: #666;">';
+            html += '<div style="background: #f5f5f5; padding: 20px; border-radius: 10px; text-align: center; color: #666; width: 100%; box-sizing: border-box;">';
             html += '<p>No session data yet. Start playing to see analytics!</p>';
             html += '</div>';
         }

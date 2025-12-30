@@ -18,6 +18,7 @@ body {
 #app {
     width: 100%;
     max-width: 700px;
+    box-sizing: border-box;
 }
 
 .screen {
@@ -27,6 +28,9 @@ body {
     padding: 30px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
 }
 
 .screen.active {
@@ -221,6 +225,15 @@ p {
     height: auto;
 }
 
+/* Interactive staff SVGs (where users click to place notes) */
+#audio-question-staff-svg,
+#keyboard-question-staff-svg {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    cursor: crosshair;
+}
+
 .answer-options {
     display: flex;
     flex-wrap: wrap;
@@ -332,12 +345,22 @@ p {
 #analytics-content {
     text-align: left;
     margin-bottom: 20px;
+    width: 100%;
+    overflow-x: auto;
+}
+
+#analytics-content > div {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 #analytics-content table {
     width: 100%;
     border-collapse: collapse;
     margin: 10px 0;
+    min-width: 100%;
+    table-layout: auto;
 }
 
 #analytics-content th,
@@ -345,6 +368,7 @@ p {
     padding: 8px;
     text-align: left;
     border-bottom: 1px solid #e0e0e0;
+    word-wrap: break-word;
 }
 
 #analytics-content th {
@@ -352,10 +376,29 @@ p {
     font-weight: 600;
 }
 
+/* Analytics profile selector */
+#analytics-profile-selector {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Analytics statistics grid */
+.analytics-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    width: 100%;
+}
+
 /* Responsive */
-@media (max-width: 600px) {
+@media (max-width: 768px) {
     body {
         padding: 10px;
+    }
+
+    #app {
+        max-width: 100%;
     }
 
     h1 {
@@ -366,21 +409,221 @@ p {
         font-size: 1.3em;
     }
 
+    h3 {
+        font-size: 1.1em;
+    }
+
     .screen {
-        padding: 20px;
+        padding: 15px;
+        border-radius: 8px;
     }
 
     .answer-btn {
         padding: 12px 24px;
         font-size: 1em;
+        min-width: 60px;
     }
 
     .timer {
         font-size: 1.5em;
+        min-width: 50px;
+        padding: 6px 12px;
     }
 
     .game-header {
         flex-direction: column;
         align-items: center;
+        gap: 10px;
     }
+
+    .level-info {
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+    }
+
+    .staff-container {
+        padding: 15px;
+        min-height: 150px;
+    }
+
+    /* Analytics responsive */
+    #analytics-content {
+        font-size: 0.9em;
+    }
+
+    #analytics-content > div {
+        padding: 15px !important;
+        margin-bottom: 15px !important;
+    }
+
+    #analytics-content h3 {
+        font-size: 1em;
+        margin-bottom: 10px;
+    }
+
+    .analytics-stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 10px;
+    }
+
+    #analytics-content table {
+        font-size: 0.85em;
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #analytics-content th,
+    #analytics-content td {
+        padding: 6px 4px;
+        white-space: nowrap;
+    }
+
+    #analytics-profile-selector {
+        font-size: 0.9em;
+        padding: 6px 10px;
+        min-width: 120px;
+    }
+
+    /* Profile items responsive */
+    .profile-item {
+        padding: 10px 12px;
+        font-size: 0.9em;
+    }
+
+    .profile-level-chip {
+        font-size: 0.75em;
+        padding: 3px 8px;
+    }
+
+    .profile-input-group {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #new-profile-name {
+        min-width: 100%;
+        max-width: 100%;
+    }
+
+    /* Stats responsive */
+    .stats {
+        gap: 15px;
+    }
+
+    .stat-value {
+        font-size: 1.3em;
+    }
+
+    .button-group {
+        width: 100%;
+    }
+
+    .button-group .btn {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 5px;
+    }
+
+    .screen {
+        padding: 12px;
+    }
+
+    h1 {
+        font-size: 1.3em;
+    }
+
+    h2 {
+        font-size: 1.1em;
+        margin-bottom: 15px;
+    }
+
+    h3 {
+        font-size: 1em;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        font-size: 0.9em;
+        margin: 3px;
+    }
+
+    .answer-btn {
+        padding: 10px 16px;
+        font-size: 0.9em;
+        min-width: 50px;
+    }
+
+    .timer {
+        font-size: 1.3em;
+        padding: 5px 10px;
+    }
+
+    .staff-container {
+        padding: 10px;
+        min-height: 120px;
+    }
+
+    /* Analytics extra small screens */
+    #analytics-content {
+        font-size: 0.85em;
+    }
+
+    #analytics-content > div {
+        padding: 12px !important;
+    }
+
+    .analytics-stats-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    #analytics-content table {
+        font-size: 0.8em;
+    }
+
+    #analytics-content th,
+    #analytics-content td {
+        padding: 4px 2px;
+        font-size: 0.85em;
+    }
+
+    #analytics-profile-selector {
+        font-size: 0.85em;
+        padding: 5px 8px;
+        width: 100%;
+    }
+
+    /* Profile selector header on mobile */
+    #analytics-content > div:first-child {
+        padding: 10px !important;
+    }
+
+    #analytics-content > div:first-child > div {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    #analytics-content > div:first-child h3 {
+        margin-bottom: 5px;
+    }
+
+    .profile-item {
+        padding: 8px 10px;
+        font-size: 0.85em;
+    }
+
+    .stat-value {
+        font-size: 1.2em;
+    }
+}
+
+@media (max-width: 600px) {
+    /* Keep existing 600px breakpoint styles */
 }
