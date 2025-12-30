@@ -234,6 +234,12 @@ p {
     cursor: crosshair;
 }
 
+/* Staff containers for interactive questions */
+#audio-question-test-screen .staff-container,
+#keyboard-question-test-screen .staff-container {
+    min-height: 300px;
+}
+
 .answer-options {
     display: flex;
     flex-wrap: wrap;
@@ -447,6 +453,17 @@ p {
         min-height: 150px;
     }
 
+    /* Make interactive staff larger on tablets */
+    #audio-question-staff-svg,
+    #keyboard-question-staff-svg {
+        max-width: 100% !important;
+        min-height: 250px;
+    }
+
+    .staff-container[style*="min-height: 300px"] {
+        min-height: 350px !important;
+    }
+
     /* Analytics responsive */
     #analytics-content {
         font-size: 0.9em;
@@ -568,6 +585,25 @@ p {
     .staff-container {
         padding: 10px;
         min-height: 120px;
+    }
+
+    /* Make interactive staff much larger on mobile for easier clicking */
+    #audio-question-staff-svg,
+    #keyboard-question-staff-svg {
+        max-width: 100% !important;
+        min-height: 300px !important;
+        width: 100% !important;
+    }
+
+    .staff-container[style*="min-height: 300px"] {
+        min-height: 400px !important;
+        padding: 15px 5px !important;
+    }
+
+    /* Ensure staff container takes full width on mobile */
+    .staff-container {
+        width: 100%;
+        box-sizing: border-box;
     }
 
     /* Analytics extra small screens */
