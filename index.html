@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musical Notes Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Profile Selection Screen -->
+        <div id="profile-screen" class="screen active">
+            <h2>Select or Create Profile</h2>
+            <div id="profile-list"></div>
+            <div class="profile-input-group">
+                <input type="text" id="new-profile-name" placeholder="Enter new profile name" maxlength="20">
+                <button id="create-profile-btn" class="btn btn-secondary" type="button">Create Profile</button>
+            </div>
+        </div>
+
+        <!-- Treble Clef Test Screen -->
+        <div id="test-screen" class="screen">
+            <h2>Treble Clef Notes</h2>
+            <p>Each note shows its position on the staff</p>
+            <div class="staff-container" style="min-height: 300px; background: #fff; overflow-x: auto;">
+                <svg id="test-staff-svg" viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 800px; height: auto; display: block;">
+                    <!-- Staff lines and notes will be rendered here -->
+                </svg>
+            </div>
+            <div style="margin: 20px 0;">
+                <button id="close-test-btn" class="btn btn-primary">Close Test</button>
+            </div>
+        </div>
+
+        <!-- Bass Clef Test Screen -->
+        <div id="bass-test-screen" class="screen">
+            <h2>Bass Clef Notes</h2>
+            <p>Each note shows its position on the staff</p>
+            <div class="staff-container" style="min-height: 300px; background: #fff; overflow-x: auto;">
+                <svg id="bass-test-staff-svg" viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 800px; height: auto; display: block;">
+                    <!-- Staff lines and notes will be rendered here -->
+                </svg>
+            </div>
+            <div style="margin: 20px 0;">
+                <button id="close-bass-test-btn" class="btn btn-primary">Close Test</button>
+            </div>
+        </div>
+
+        <!-- Audio Question Test Screen -->
+        <div id="audio-question-test-screen" class="screen">
+            <h2>Audio Question</h2>
+            <p>Listen to the note and click on the staff</p>
+            <div style="margin: 20px 0;">
+                <button id="play-note-btn" class="btn btn-primary">Play Note</button>
+                <span id="audio-question-feedback" style="margin-left: 15px; font-weight: 500;"></span>
+            </div>
+            <div class="staff-container" style="min-height: 300px; background: #fff; overflow-x: auto;">
+                <svg id="audio-question-staff-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 400px; height: auto; display: block; cursor: crosshair;">
+                    <!-- Staff lines and clef will be rendered here -->
+                </svg>
+            </div>
+            <div style="margin: 20px 0;">
+                <button id="close-audio-test-btn" class="btn btn-primary">Close Test</button>
+                <button id="new-audio-question-btn" class="btn btn-secondary" style="margin-left: 10px;">New Question</button>
+            </div>
+        </div>
+
+        <!-- Keyboard Question Test Screen -->
+        <div id="keyboard-question-test-screen" class="screen">
+            <h2>Keyboard Question</h2>
+            <p>Mark the highlighted note on the staff</p>
+            <div style="margin: 20px 0; text-align: center;">
+                <div id="keyboard-display" style="display: inline-block; margin: 20px 0;">
+                    <!-- Keyboard will be rendered here -->
+                </div>
+            </div>
+            <div class="staff-container" style="min-height: 300px; background: #fff; overflow-x: auto;">
+                <svg id="keyboard-question-staff-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 400px; height: auto; display: block; cursor: crosshair;">
+                    <!-- Staff lines and clef will be rendered here -->
+                </svg>
+            </div>
+            <div style="margin: 20px 0;">
+                <span id="keyboard-question-feedback" style="font-size: 16px; font-weight: bold; display: block; margin-bottom: 10px;"></span>
+                <button id="close-keyboard-test-btn" class="btn btn-primary">Close Test</button>
+                <button id="new-keyboard-question-btn" class="btn btn-secondary" style="margin-left: 10px;">New Question</button>
+            </div>
+        </div>
+
+        <!-- Original Question Test Screen (Treble Clef) -->
+        <div id="original-question-test-screen" class="screen">
+            <h2>Treble Clef Question</h2>
+            <p>Click the button with the correct note name</p>
+            <div class="staff-container" style="min-height: 300px; background: #fff; overflow-x: auto;">
+                <svg id="original-question-staff-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 400px; height: auto; display: block;">
+                    <!-- Staff lines and clef will be rendered here -->
+                </svg>
+            </div>
+            <div class="answer-options" id="original-question-answer-options" style="margin: 20px 0;">
+                <!-- Answer buttons will be generated here -->
+            </div>
+            <div style="margin: 20px 0;">
+                <span id="original-question-feedback" style="font-size: 16px; font-weight: bold; display: block; margin-bottom: 10px;"></span>
+                <button id="close-original-test-btn" class="btn btn-primary">Close Test</button>
+                <button id="new-original-question-btn" class="btn btn-secondary" style="margin-left: 10px;">New Question</button>
+            </div>
+        </div>
+
+        <!-- Bass Clef Question Test Screen -->
+        <div id="bass-clef-question-test-screen" class="screen">
+            <h2>Bass Clef Question</h2>
+            <p>Click the button with the correct note name</p>
+            <div class="staff-container" style="min-height: 300px; background: #fff; overflow-x: auto;">
+                <svg id="bass-clef-question-staff-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 400px; height: auto; display: block;">
+                    <!-- Staff lines and clef will be rendered here -->
+                </svg>
+            </div>
+            <div class="answer-options" id="bass-clef-question-answer-options" style="margin: 20px 0;">
+                <!-- Answer buttons will be generated here -->
+            </div>
+            <div style="margin: 20px 0;">
+                <span id="bass-clef-question-feedback" style="font-size: 16px; font-weight: bold; display: block; margin-bottom: 10px;"></span>
+                <button id="close-bass-clef-test-btn" class="btn btn-primary">Close Test</button>
+                <button id="new-bass-clef-question-btn" class="btn btn-secondary" style="margin-left: 10px;">New Question</button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <div class="game-header">
+                <div class="level-info">
+                    <span>Level <span id="current-level">1</span></span>
+                    <span>Question <span id="question-number">1</span>/<span id="total-questions">10</span></span>
+                </div>
+                <div class="timer-container">
+                    <div id="timer" class="timer">10</div>
+                </div>
+            </div>
+
+            <div class="staff-container">
+                <svg id="staff-svg" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Staff lines and clef will be rendered here -->
+                </svg>
+            </div>
+
+            <div class="answer-options" id="answer-options">
+                <!-- Answer buttons will be generated here -->
+            </div>
+
+            <div id="feedback" class="feedback"></div>
+        </div>
+
+        <!-- Analytics Screen -->
+        <div id="analytics-screen" class="screen">
+            <h2>Analytics</h2>
+            <div id="analytics-content">
+                <!-- Analytics data will be displayed here -->
+            </div>
+            <div style="margin: 20px 0;">
+                <button id="close-analytics-btn" class="btn btn-primary">Close</button>
+                <button id="clear-analytics-btn" class="btn btn-secondary">Clear Data</button>
+            </div>
+            <div style="margin: 30px 0; padding: 15px; background: #f5f5f5; border-radius: 8px;">
+                <h3>Note Position Tests</h3>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px;">
+                    <button id="test-treble-notes-btn" class="btn btn-secondary">Treble Clef</button>
+                    <button id="test-bass-notes-btn" class="btn btn-secondary">Bass Clef</button>
+                </div>
+                <h3>Question Type Tests</h3>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button id="test-original-question-btn" class="btn btn-secondary">Treble → Button</button>
+                    <button id="test-audio-question-btn" class="btn btn-secondary">Audio → Staff</button>
+                    <button id="test-keyboard-question-btn" class="btn btn-secondary">Keyboard → Staff</button>
+                    <button id="test-bass-clef-question-btn" class="btn btn-secondary">Bass → Button</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level Complete Screen -->
+        <div id="level-complete-screen" class="screen">
+            <h2 id="level-complete-title">Level Complete!</h2>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Correct:</span>
+                    <span id="correct-count" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Wrong:</span>
+                    <span id="wrong-count" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Score:</span>
+                    <span id="score-percent" class="stat-value">0%</span>
+                </div>
+            </div>
+            <div id="level-complete-message" class="message"></div>
+            <div class="button-group">
+                <button id="next-level-btn" class="btn btn-primary">Next Level</button>
+                <button id="retry-level-btn" class="btn btn-secondary">Try Again</button>
+                <button id="back-to-menu-from-game-btn" class="btn btn-link">Back to Profiles</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="analytics.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Error handling for Safari
+        window.addEventListener('error', function(e) {
+            console.error('JavaScript Error:', e.message, e.filename, e.lineno);
+            const errorDiv = document.createElement('div');
+            errorDiv.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; background: #ff6b6b; color: white; padding: 20px; z-index: 10000; font-family: monospace;';
+            errorDiv.innerHTML = '<strong>Error:</strong> ' + e.message + '<br><small>' + e.filename + ':' + e.lineno + '</small>';
+            document.body.appendChild(errorDiv);
+        });
+        
+        // Check if app loaded
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                if (typeof App === 'undefined') {
+                    console.error('App not loaded!');
+                    const errorDiv = document.createElement('div');
+                    errorDiv.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; background: #ff6b6b; color: white; padding: 20px; z-index: 10000;';
+                    errorDiv.innerHTML = '<strong>Error:</strong> app.js failed to load. Check browser console for details.';
+                    document.body.appendChild(errorDiv);
+                } else {
+                    console.log('App loaded successfully');
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Musical Notes Game</title>
+</head>
+<body>
+    <h1>Safari Compatibility Test</h1>
+    <div id="test-results"></div>
+    
+    <script>
+        const results = document.getElementById('test-results');
+        const tests = [];
+        
+        // Test 1: LocalStorage
+        try {
+            localStorage.setItem('test', 'works');
+            const value = localStorage.getItem('test');
+            localStorage.removeItem('test');
+            tests.push({ name: 'LocalStorage', status: value === 'works' ? 'PASS' : 'FAIL' });
+        } catch (e) {
+            tests.push({ name: 'LocalStorage', status: 'FAIL: ' + e.message });
+        }
+        
+        // Test 2: SVG
+        try {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            tests.push({ name: 'SVG Support', status: svg ? 'PASS' : 'FAIL' });
+        } catch (e) {
+            tests.push({ name: 'SVG Support', status: 'FAIL: ' + e.message });
+        }
+        
+        // Test 3: ES6 Features
+        try {
+            const test = () => true;
+            const obj = { test };
+            tests.push({ name: 'ES6 Arrow Functions', status: test() ? 'PASS' : 'FAIL' });
+        } catch (e) {
+            tests.push({ name: 'ES6 Arrow Functions', status: 'FAIL: ' + e.message });
+        }
+        
+        // Test 4: File Loading
+        try {
+            if (typeof App !== 'undefined') {
+                tests.push({ name: 'app.js Loaded', status: 'PASS' });
+            } else {
+                tests.push({ name: 'app.js Loaded', status: 'FAIL: App not defined' });
+            }
+        } catch (e) {
+            tests.push({ name: 'app.js Loaded', status: 'FAIL: ' + e.message });
+        }
+        
+        // Display results
+        let html = '<h2>Test Results:</h2><ul>';
+        tests.forEach(test => {
+            const color = test.status === 'PASS' ? 'green' : 'red';
+            html += `<li style="color: ${color};">${test.name}: ${test.status}</li>`;
+        });
+        html += '</ul>';
+        results.innerHTML = html;
+        
+        console.log('Test Results:', tests);
+    </script>
+    
+    <script src="app.js"></script>
+    <script>
+        // Check if App loaded after app.js
+        setTimeout(() => {
+            if (typeof App !== 'undefined') {
+                results.innerHTML += '<p style="color: green;">✓ App object loaded successfully</p>';
+            } else {
+                results.innerHTML += '<p style="color: red;">✗ App object not found. Check console for errors.</p>';
+            }
+        }, 500);
+    </script>
+</body>
+</html>
+
