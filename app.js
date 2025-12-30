@@ -880,12 +880,7 @@ const App = {
             });
         }
 
-        const playNoteBtn = document.getElementById('play-note-btn');
-        if (playNoteBtn) {
-            playNoteBtn.addEventListener('click', () => {
-                this.playTestNote();
-            });
-        }
+        // Play note button removed - auto-plays after 1 second
 
         // Keyboard question test screen buttons
         const closeKeyboardTestBtn = document.getElementById('close-keyboard-test-btn');
@@ -1679,8 +1674,8 @@ const App = {
         // Clear feedback
         const feedbackEl = document.getElementById('audio-question-feedback');
         if (feedbackEl) {
-            feedbackEl.textContent = '';
-            feedbackEl.style.color = '';
+            feedbackEl.textContent = 'Loading...';
+            feedbackEl.style.color = '#667eea';
         }
 
         // Add click handler to staff
@@ -1688,27 +1683,55 @@ const App = {
             this.handleAudioQuestionStaffClick(e, svg);
         };
 
-        // Show instruction
-        if (feedbackEl) {
-            feedbackEl.textContent = 'Click "Play Note" to hear the note, then click on the staff';
-            feedbackEl.style.color = '#667eea';
-        }
+        // Initialize and unlock audio context (required for mobile browsers)
+        const unlockAudio = async () => {
+            if (!this.audioContext) {
+                this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (this.audioContext.state === 'suspended') {
+                try {
+                    await this.audioContext.resume();
+                } catch (e) {
+                    console.error('Error resuming audio context:', e);
+                }
+            }
+        };
+        
+        // Try to unlock audio immediately (user interaction from navigating to screen)
+        unlockAudio();
+        
+        // Also add listeners as backup for mobile (in case immediate unlock didn't work)
+        const unlockAudioOnInteraction = async () => {
+            await unlockAudio();
+            // Remove event listeners after first unlock
+            document.removeEventListener('touchstart', unlockAudioOnInteraction);
+            document.removeEventListener('click', unlockAudioOnInteraction);
+        };
+        document.addEventListener('touchstart', unlockAudioOnInteraction, { once: true });
+        document.addEventListener('click', unlockAudioOnInteraction, { once: true });
+
+        // Auto-play note after 1 second
+        setTimeout(async () => {
+            // Ensure audio is unlocked before playing
+            await unlockAudio();
+            this.playTestNote();
+        }, 1000);
 
         this.showScreen('audioQuestionTest');
     },
 
-    playTestNote() {
+    async playTestNote() {
         const noteDef = NoteRenderer.noteDefinitions[this.audioTestCurrentNote];
         const noteName = noteDef ? noteDef.name : this.audioTestCurrentNote;
         
         const feedbackEl = document.getElementById('audio-question-feedback');
         if (feedbackEl) {
-            feedbackEl.textContent = `Playing: ${noteName} (${this.audioTestCurrentNote}) - Now click on the staff where you think this note is`;
+            feedbackEl.textContent = `Playing: ${noteName} (${this.audioTestCurrentNote}) - Click on the staff where you think this note is`;
             feedbackEl.style.color = '#667eea';
         }
 
         // Play the actual note using Web Audio API
-        this.playNoteAudio(this.audioTestCurrentNote);
+        await this.playNoteAudio(this.audioTestCurrentNote);
     },
 
     // Play a musical note using Web Audio API
@@ -1726,9 +1749,21 @@ const App = {
                 this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
             }
 
-            // Resume audio context if suspended (required by browsers)
+            // Resume audio context if suspended (required by browsers, especially mobile)
             if (this.audioContext.state === 'suspended') {
-                await this.audioContext.resume();
+                try {
+                    await this.audioContext.resume();
+                    // Wait a bit for context to fully resume
+                    await new Promise(resolve => setTimeout(resolve, 50));
+                } catch (e) {
+                    console.error('Error resuming audio context:', e);
+                    const feedbackEl = document.getElementById('audio-question-feedback');
+                    if (feedbackEl) {
+                        feedbackEl.textContent = 'Please tap the screen to enable audio';
+                        feedbackEl.style.color = '#ff6b6b';
+                    }
+                    return;
+                }
             }
 
             // Create oscillator
