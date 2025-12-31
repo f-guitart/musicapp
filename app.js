@@ -1674,7 +1674,7 @@ const App = {
         // Clear feedback
         const feedbackEl = document.getElementById('audio-question-feedback');
         if (feedbackEl) {
-            feedbackEl.textContent = 'Loading...';
+            feedbackEl.textContent = 'Tap anywhere to enable audio, then the note will play...';
             feedbackEl.style.color = '#667eea';
         }
 
@@ -1683,39 +1683,78 @@ const App = {
             this.handleAudioQuestionStaffClick(e, svg);
         };
 
-        // Initialize and unlock audio context (required for mobile browsers)
-        const unlockAudio = async () => {
+        // Initialize and unlock audio context (required for mobile browsers, especially iOS)
+        let audioUnlocked = false;
+        let audioPlayTimeout = null;
+        
+        const unlockAudio = async (event) => {
+            if (audioUnlocked) return;
+            
             if (!this.audioContext) {
                 this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
             }
             if (this.audioContext.state === 'suspended') {
                 try {
                     await this.audioContext.resume();
+                    audioUnlocked = true;
+                    
+                    // Update feedback
+                    if (feedbackEl) {
+                        feedbackEl.textContent = 'Playing note...';
+                        feedbackEl.style.color = '#667eea';
+                    }
+                    
+                    // Clear any pending timeout
+                    if (audioPlayTimeout) {
+                        clearTimeout(audioPlayTimeout);
+                    }
+                    
+                    // Play note immediately after unlock
+                    setTimeout(() => {
+                        this.playTestNote();
+                    }, 100);
+                    
+                    // Remove unlock listeners
+                    const screen = document.getElementById('audio-question-test-screen');
+                    if (screen) {
+                        screen.removeEventListener('touchstart', unlockAudio);
+                        screen.removeEventListener('click', unlockAudio);
+                        screen.style.cursor = 'default';
+                    }
                 } catch (e) {
                     console.error('Error resuming audio context:', e);
+                    if (feedbackEl) {
+                        feedbackEl.textContent = 'Error enabling audio. Please try tapping the screen.';
+                        feedbackEl.style.color = '#ff6b6b';
+                    }
                 }
+            } else {
+                audioUnlocked = true;
+                // Audio already unlocked, play after 1 second
+                audioPlayTimeout = setTimeout(() => {
+                    this.playTestNote();
+                }, 1000);
             }
         };
         
-        // Try to unlock audio immediately (user interaction from navigating to screen)
-        unlockAudio();
+        // Make the entire screen tappable to unlock audio (required for iOS)
+        const screen = document.getElementById('audio-question-test-screen');
+        if (screen) {
+            screen.addEventListener('touchstart', unlockAudio, { once: true, passive: true });
+            screen.addEventListener('click', unlockAudio, { once: true });
+        }
         
-        // Also add listeners as backup for mobile (in case immediate unlock didn't work)
-        const unlockAudioOnInteraction = async () => {
-            await unlockAudio();
-            // Remove event listeners after first unlock
-            document.removeEventListener('touchstart', unlockAudioOnInteraction);
-            document.removeEventListener('click', unlockAudioOnInteraction);
-        };
-        document.addEventListener('touchstart', unlockAudioOnInteraction, { once: true });
-        document.addEventListener('click', unlockAudioOnInteraction, { once: true });
-
-        // Auto-play note after 1 second
-        setTimeout(async () => {
-            // Ensure audio is unlocked before playing
-            await unlockAudio();
-            this.playTestNote();
-        }, 1000);
+        // Also try to unlock immediately (works on some browsers, not iOS)
+        // This will be a no-op if context is suspended, but will work if already active
+        if (!this.audioContext) {
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.audioContext.state === 'running') {
+            audioUnlocked = true;
+            audioPlayTimeout = setTimeout(() => {
+                this.playTestNote();
+            }, 1000);
+        }
 
         this.showScreen('audioQuestionTest');
     },
@@ -1933,13 +1972,13 @@ const App = {
             { noteId: 'G5', name: 'Sol', isBlack: false, position: 11 }
         ];
 
-        let html = '<div style="position: relative; display: inline-block; margin: 20px 0;">';
+        let html = '<div class="keyboard-container" style="position: relative; display: inline-block; margin: 20px 0; max-width: 100%; overflow-x: auto;">';
         
         // Render white keys (all keys in our game are white/natural notes)
         keys.forEach((key, index) => {
             const isHighlighted = key.noteId === highlightNoteId;
             
-            html += `<div style="
+            html += `<div class="piano-key" style="
                 position: relative;
                 display: inline-block;
                 width: 45px;
@@ -1953,10 +1992,10 @@ const App = {
                 box-shadow: ${isHighlighted ? '0 0 15px rgba(255, 107, 107, 0.9)' : '0 3px 8px rgba(0,0,0,0.3)'};
                 transition: all 0.2s;
             ">
-                <div style="position: absolute; bottom: 15px; width: 100%; font-size: 14px; font-weight: bold; color: ${isHighlighted ? '#ff6b6b' : '#333'};">
+                <div class="piano-key-name" style="position: absolute; bottom: 15px; width: 100%; font-size: 14px; font-weight: bold; color: ${isHighlighted ? '#ff6b6b' : '#333'};">
                     ${key.name}
                 </div>
-                <div style="position: absolute; bottom: 35px; width: 100%; font-size: 11px; color: ${isHighlighted ? '#ff6b6b' : '#666'};">
+                <div class="piano-key-id" style="position: absolute; bottom: 35px; width: 100%; font-size: 11px; color: ${isHighlighted ? '#ff6b6b' : '#666'};">
                     ${key.noteId}
                 </div>
             </div>`;

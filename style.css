@@ -240,6 +240,23 @@ p {
     min-height: 300px;
 }
 
+/* Keyboard display responsive */
+.keyboard-container {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.piano-key {
+    flex-shrink: 0;
+}
+
+.piano-key-name,
+.piano-key-id {
+    user-select: none;
+    pointer-events: none;
+}
+
 .answer-options {
     display: flex;
     flex-wrap: wrap;
@@ -464,6 +481,22 @@ p {
         min-height: 350px !important;
     }
 
+    /* Make keyboard smaller on tablets */
+    .piano-key {
+        width: 35px !important;
+        height: 140px !important;
+    }
+
+    .piano-key-name {
+        font-size: 12px !important;
+        bottom: 12px !important;
+    }
+
+    .piano-key-id {
+        font-size: 9px !important;
+        bottom: 28px !important;
+    }
+
     /* Analytics responsive */
     #analytics-content {
         font-size: 0.9em;
@@ -604,6 +637,31 @@ p {
     .staff-container {
         width: 100%;
         box-sizing: border-box;
+    }
+
+    /* Make keyboard much smaller on mobile */
+    .piano-key {
+        width: 28px !important;
+        height: 110px !important;
+        border-width: 2px !important;
+    }
+
+    .piano-key-name {
+        font-size: 10px !important;
+        bottom: 10px !important;
+    }
+
+    .piano-key-id {
+        font-size: 8px !important;
+        bottom: 22px !important;
+    }
+
+    .keyboard-container {
+        margin: 10px 0 !important;
+    }
+
+    #keyboard-display {
+        margin: 10px 0 !important;
     }
 
     /* Analytics extra small screens */
